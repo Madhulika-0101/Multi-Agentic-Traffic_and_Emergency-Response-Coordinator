@@ -11,7 +11,7 @@ def main():
     # 2. Run validation on the 'test' split
     # We keep imgsz=800 to match your high-resolution training
     metrics = model.val(
-        data=r"C:\Users\madhu\Downloads\DL_Sem_4_Project\Accident detection model.v2i.yolov8\data.yaml",
+        data=r"Accident detection model.v2i.yolov8\data.yaml",
         split='test',       # CRITICAL: This tells YOLO to use the test folder
         batch=4,            # Keep low for your 4GB VRAM
         imgsz=800,          # Must match training resolution
