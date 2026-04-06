@@ -16,7 +16,7 @@ def main():
     # 3. Start Training
     # Removed the invalid 'blur' argument
     results = model.train(
-        data=r"C:\Users\madhu\Downloads\DL_Sem_4_Project\Accident detection model.v2i.yolov8\data.yaml",
+        data=r"Accident detection model.v2i.yolov8\data.yaml",
         epochs=100,         # High limit, but 'patience' will stop it early if needed
         patience=20,        # Stops training if no improvement for 20 epochs
         imgsz=800,          # High resolution to help find small accident details
