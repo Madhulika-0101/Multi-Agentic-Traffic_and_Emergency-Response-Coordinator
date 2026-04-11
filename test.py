@@ -5,7 +5,7 @@ import torch
 def main():
     # 1. Load your best optimized weights
     # Ensure this path matches your latest successful training run
-    model = YOLO("runs/detect/accident_model_v2/weights/best.pt")
+    model = YOLO("model/weights/best.pt")
 
     print("Running evaluation on the TEST set...")
 

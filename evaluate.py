@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 def main():
     # Path to your NEW best weights from v2 training
-    model = YOLO("runs/detect/accident_model_v2/weights/best.pt")
+    model = YOLO("model/weights/best.pt")
 
     # Run validation
     metrics = model.val(
