@@ -209,3 +209,4 @@ dataset/
 model/
 node_modules/
 runs/
+yolo26n.pt
