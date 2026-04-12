@@ -7,6 +7,7 @@ def main():
 
     # Run validation
     metrics = model.val(
+        data="dataset/Accident detection model.v2i.yolov8/data.yaml",
         split="val",  # Ensure we are using the validation set
         conf=0.25,  # Standard confidence threshold
         iou=0.6,  # NMS IoU threshold
