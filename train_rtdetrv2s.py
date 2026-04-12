@@ -26,7 +26,7 @@ from ultralytics import RTDETR
 # ─── Config ───────────────────────────────────────────────────────────────────
 
 DATA_YAML = r"dataset/Accident detection model.v2i.yolov8/data.yaml"
-MODEL_WEIGHTS = "rtdetrv2-s.pt"  # Using the 's' version as intended
+MODEL_WEIGHTS = "rtdetr-s.pt"  # Using the 's' version as intended
 PROJECT_NAME = "runs/rtdetrv2s"
 IMGSZ = 640
 DEVICE = 0 if torch.cuda.is_available() else "cpu"
