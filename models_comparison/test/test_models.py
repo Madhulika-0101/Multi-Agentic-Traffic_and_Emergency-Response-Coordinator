@@ -14,7 +14,7 @@ Usage:
     # Test a single model only:
     uv run python test_models.py --model yolov8s
     uv run python test_models.py --model yolov11n
-    uv run python test_models.py --model rtdetrv2s
+    uv run python test_models.py --model rtdetrl
 """
 
 import argparse
@@ -29,7 +29,7 @@ from ultralytics import YOLO, RTDETR
 
 # ─── Config ───────────────────────────────────────────────────────────────────
 
-DATA_YAML = r"Accident detection model.v2i.yolov8\data.yaml"
+DATA_YAML = r"C:\Users\madhu\Downloads\DL_Sem_4_Project\Accident detection model.v2i.yolov8\data.yaml"
 IMGSZ     = 640
 DEVICE    = 0 if torch.cuda.is_available() else "cpu"
 CONF      = 0.25     # confidence threshold for evaluation
@@ -44,8 +44,8 @@ MODELS = {
         "weights": "runs/yolov11n/phase2/weights/best.pt",
         "loader":  YOLO,
     },
-    "rtdetrv2s": {
-        "weights": "runs/rtdetrv2s/phase2/weights/best.pt",
+    "rtdetrl": {
+        "weights": "runs/rtdetrl/phase2/weights/best.pt",
         "loader":  RTDETR,
     },
 }
@@ -75,7 +75,7 @@ def evaluate_model(name: str, cfg: dict) -> dict:
     results = model.val(
         data        = DATA_YAML,
         imgsz       = IMGSZ,
-        batch       = 8 if name != "rtdetrv2s" else 4,
+        batch       = 8 if name != "rtdetrl" else 4,
         device      = DEVICE,
         conf        = CONF,
         iou         = IOU,
@@ -122,7 +122,7 @@ def print_per_class(name: str, cfg: dict) -> None:
     results = model.val(
         data    = DATA_YAML,
         imgsz   = IMGSZ,
-        batch   = 8 if name != "rtdetrv2s" else 4,
+        batch   = 8 if name != "rtdetrl" else 4,
         device  = DEVICE,
         conf    = CONF,
         iou     = IOU,
