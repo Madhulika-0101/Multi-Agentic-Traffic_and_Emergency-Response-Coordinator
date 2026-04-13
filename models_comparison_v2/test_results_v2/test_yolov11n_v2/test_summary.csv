@@ -1,0 +1,2 @@
+Model,mAP@0.5,mAP@0.5:0.95,Precision,Recall,F1,Speed (ms/img)
+yolov11n,0.8583,0.4529,0.8474,0.8441,0.8458,11.18
