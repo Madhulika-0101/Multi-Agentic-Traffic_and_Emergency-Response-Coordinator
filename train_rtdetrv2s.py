@@ -35,13 +35,13 @@ DEVICE = 0 if torch.cuda.is_available() else "cpu"
 PHASE1_EPOCHS = 10
 PHASE1_LR0 = 5e-4
 PHASE1_LRF = 0.1
-PHASE1_BATCH = 8  # Increased for 8GB VRAM
+PHASE1_BATCH = 12  # Increased for 8GB VRAM
 
 # Phase 2 — full fine-tune
 PHASE2_EPOCHS = 40
 PHASE2_LR0 = 1e-4
 PHASE2_LRF = 0.01
-PHASE2_BATCH = 8  # Increased for 8GB VRAM
+PHASE2_BATCH = 12  # Increased for 8GB VRAM
 
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ def train_phase1(model: RTDETR) -> str:
         verbose=True,
     )
 
-    best_weights = Path(PROJECT_NAME) / "phase1" / "weights" / "best.pt"
+    best_weights = "/home/aniruddh/projects/Multi-Agentic-Traffic_and_Emergency-Response-Coordinator/runs/detect/runs/rtdetrv2s/phase1/weights/best.pt"
     print(f"\n[PHASE 1 COMPLETE] Best weights saved to: {best_weights}\n")
     return str(best_weights)
 
