@@ -13,4 +13,5 @@ dependencies = [
     "seaborn>=0.13.2",
     "tabulate>=0.10.0",
     "ultralytics>=8.4.24",
+    "websockets>=16.0",
 ]
