@@ -45,7 +45,7 @@ MODELS = {
         "loader":  YOLO,
     },
     "rtdetrl": {
-        "weights": "runs/rtdetrl/phase2/weights/best.pt",
+        "weights": "runs/rtdetrl_v3/phase2/weights/best.pt",
         "loader":  RTDETR,
     },
 }
