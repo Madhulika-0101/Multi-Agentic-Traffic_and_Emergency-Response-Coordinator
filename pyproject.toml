@@ -15,4 +15,9 @@ dependencies = [
     "tabulate>=0.10.0",
     "ultralytics>=8.4.24",
     "websockets>=16.0",
+    "torch", 
+    "torchvision", 
+    "torchaudio", 
+    "pandas", 
+    "roboflow",
 ]
