@@ -1,0 +1,2 @@
+Model,Accuracy,Precision,Recall,F1,AUC-ROC,Speed (ms/img)
+CNN_Scratch,0.6989,0.6192,0.9886,0.7615,0.8141,2.31
