@@ -1,87 +1,76 @@
-import onnxruntime as ort
-import numpy as np
 import cv2
+import numpy as np
+from ultralytics import YOLO
 import uuid
 import os
-import glob
-from typing import List, Tuple
-from models.state import AccidentEvent, BoundingBox
 import logging
+from models.state import AccidentEvent
 
 logger = logging.getLogger("Simulation.YOLO")
-
-# Your absolute paths
-MODEL_PATH = "/home/aniruddh/projects/Multi-Agentic-Traffic_and_Emergency-Response-Coordinator/onnx_files_v2/best_yolov11n_v2.onnx"
-DATASET_DIR = "/home/aniruddh/projects/Multi-Agentic-Traffic_and_Emergency-Response-Coordinator/dataset/Accident detection model.v2i.yolov8/train"
+MODEL_PATH = "/home/aniruddh/projects/Multi-Agentic-Traffic_and_Emergency-Response-Coordinator/model/weights/best.pt"
 
 
 class DetectionAgent:
     def __init__(self):
-        self.session = ort.InferenceSession(
-            MODEL_PATH, providers=["CPUExecutionProvider"]
-        )
-        input_meta = self.session.get_inputs()[0]
-        self.input_name = input_meta.name
+        self.model = YOLO(MODEL_PATH)
+        self.conf_threshold = 0.25
+        self.color = (0, 0, 255)  # Red BGR
+        self.alpha = 0.3
 
-        expected_shape = input_meta.shape
-        self.input_h = expected_shape[2] if isinstance(expected_shape[2], int) else 640
-        self.input_w = expected_shape[3] if isinstance(expected_shape[3], int) else 640
+    def draw_translucent_box(self, img, box):
+        x1, y1, x2, y2 = map(int, box)
+        overlay = img.copy()
+        cv2.rectangle(overlay, (x1, y1), (x2, y2), self.color, -1)
+        cv2.addWeighted(overlay, self.alpha, img, 1 - self.alpha, 0, img)
+        cv2.rectangle(img, (x1, y1), (x2, y2), self.color, 2)
 
-    def _cherry_pick_accident_image(self) -> Tuple[str, np.ndarray]:
-        """Scans the labels directory to find a guaranteed accident, then loads the image."""
-        labels_path = os.path.join(DATASET_DIR, "labels")
-        images_path = os.path.join(DATASET_DIR, "images")
+    def process_video(self, input_path: str, location: tuple) -> AccidentEvent:
+        cap = cv2.VideoCapture(input_path)
+        fps = int(cap.get(cv2.CAP_PROP_FPS))
+        w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
-        for label_file in glob.glob(os.path.join(labels_path, "*.txt")):
-            with open(label_file, "r") as f:
-                content = f.read().strip()
-                if content:  # If the file isn't empty, it contains a bounding box label
-                    image_filename = os.path.basename(label_file).replace(
-                        ".txt", ".jpg"
-                    )
-                    image_filepath = os.path.join(images_path, image_filename)
+        event_id = str(uuid.uuid4())
+        output_filename = f"output_{event_id}.webm"
+        output_path = os.path.join("static", output_filename)
 
-                    if os.path.exists(image_filepath):
-                        img = cv2.imread(image_filepath)
-                        if img is not None:
-                            logger.info(
-                                f"Cherry-picked real dataset image: {image_filename}"
-                            )
-                            return image_filename, img
-        return None, None
+        # Use avc1 for HTML5 browser compatibility
+        fourcc = cv2.VideoWriter_fourcc(*"vp80")
+        out = cv2.VideoWriter(output_path, fourcc, fps, (w, h))
 
-    def process_frames(self, location: tuple) -> AccidentEvent:
-        filename, frame = self._cherry_pick_accident_image()
+        max_conf = 0.0
+        accident_detected = False
 
-        if frame is None:
-            logger.error("Could not find a valid accident image in the dataset.")
-            return None
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret:
+                break
 
-        # 1. Real Preprocessing
-        img_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        img_resized = cv2.resize(img_rgb, (self.input_w, self.input_h))
-        tensor = img_resized.transpose(2, 0, 1)  # HWC to CHW
-        tensor = np.expand_dims(tensor, axis=0).astype(np.float32) / 255.0
+            # Run inference
+            results = self.model.predict(frame, conf=self.conf_threshold, verbose=False)
 
-        # 2. Real Inference
-        outputs = self.session.run(None, {self.input_name: tensor})
+            if results[0].boxes is not None and len(results[0].boxes) > 0:
+                accident_detected = True
+                boxes = results[0].boxes.xyxy.cpu().numpy()
+                confs = results[0].boxes.conf.cpu().numpy()
 
-        # 3. Real Postprocessing (YOLOv8/11 standard output shape: [1, classes+4, boxes])
-        # We slice out the confidence scores (assuming class 0 is accident)
-        output_array = outputs[0][0]
-        scores = output_array[
-            4:, :
-        ]  # Confidence scores for all classes across all boxes
-        max_conf = float(np.max(scores))  # Extract the absolute highest confidence
+                max_conf = max(max_conf, float(np.max(confs)))
 
-        logger.info(f"Inference complete. Max Confidence: {max_conf:.4f}")
+                for box in boxes:
+                    self.draw_translucent_box(frame, box)
 
-        if max_conf > 0.4:  # Threshold
+            out.write(frame)
+
+        cap.release()
+        out.release()
+
+        if accident_detected:
+            # Return the event with the URL pointing to the processed video
             return AccidentEvent(
-                event_id=str(uuid.uuid4()),
+                event_id=event_id,
                 location=location,
-                frames=[filename],
-                detections=[],  # Omitting exact box coordinates for UI simplicity, keeping conf
+                frames=[f"http://localhost:8000/static/{output_filename}"],
+                detections=[],
                 confidence=max_conf,
             )
         return None

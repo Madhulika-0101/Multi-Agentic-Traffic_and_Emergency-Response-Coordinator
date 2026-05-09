@@ -37,8 +37,12 @@ export const useSimulation = () => {
 		return () => ws.close();
 	}, []);
 
-	const handleMapClick = async (x, y) => {
-		await api.triggerDetection(x, y);
+	const handleMapClick = async (x, y, videoFile) => {
+		if (!videoFile) {
+			alert("Please upload a video file first!");
+			return;
+		}
+		await api.triggerDetection(x, y, videoFile);
 	};
 
 	const handleAssignment = async (ambId, accId) => {

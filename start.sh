@@ -25,12 +25,12 @@ cleanup() {
 # Note: We removed EXIT from the trap to prevent double-firing on manual close
 trap cleanup SIGINT SIGTERM
 
-echo "🚀 Starting Multi-Agent Emergency Response Coordinator..."
+echo "Starting Multi-Agent Emergency Response Coordinator..."
 
 # ==========================================
 # 1. BACKEND INITIALIZATION & BOOT (using uv)
 # ==========================================
-echo "➡️  Initializing and Booting Backend on port 8000..."
+echo "Initializing and Booting Backend on port 8000..."
 cd backend || exit
 
 # If you are using pyproject.toml / uv.lock:
@@ -48,14 +48,14 @@ cd ..
 # ==========================================
 # 2. FRONTEND BOOT (Vite/React)
 # ==========================================
-echo "➡️  Booting Frontend on port 3000..."
+echo "Booting Frontend on port 3000..."
 cd frontend || exit
 
 npm run dev -- --port 3000 &
 FRONTEND_PID=$!
 cd ..
 
-echo "✅ System running!"
+echo "System running!"
 echo "   - Frontend: http://localhost:3000"
 echo "   - Backend:  http://localhost:8000"
 echo "Press Ctrl+C to stop all services safely."

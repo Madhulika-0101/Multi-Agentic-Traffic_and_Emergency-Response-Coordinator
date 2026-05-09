@@ -17,6 +17,7 @@ export default function Dashboard() {
 
 	const [selectedAccident, setSelectedAccident] = useState(null);
 	const [selectedAmbulance, setSelectedAmbulance] = useState(null);
+	const [videoFile, setVideoFile] = useState(null);
 
 	const executeAssignment = () => {
 		if (selectedAmbulance && selectedAccident) {
@@ -37,6 +38,7 @@ export default function Dashboard() {
 					accidents={accidents}
 					selectedAccident={selectedAccident}
 					onSelect={setSelectedAccident}
+					onFileChange={setVideoFile}
 				/>
 			</div>
 
@@ -44,6 +46,7 @@ export default function Dashboard() {
 				ambulances={ambulances}
 				accidents={accidents}
 				onMapClick={handleMapClick}
+				onMapClick={(x, y) => handleMapClick(x, y, videoFile)}
 				onArrival={handleArrival}
 			/>
 

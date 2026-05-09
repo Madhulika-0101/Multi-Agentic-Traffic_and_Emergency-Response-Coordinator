@@ -1,14 +1,15 @@
 const API_BASE = 'http://localhost:8000';
 
 export const api = {
-	triggerDetection: async (x, y) => {
-		// Simulating the upload of frames + location click
+	triggerDetection: async (x, y, videoFile) => {
+		const formData = new FormData();
+		formData.append('location_x', x);
+		formData.append('location_y', y);
+		formData.append('video', videoFile); // Attach the user's video
+
 		const response = await fetch(`${API_BASE}/detect`, {
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				location: [x, y]
-			})
+			body: formData
 		});
 		return response.json();
 	},
@@ -21,6 +22,7 @@ export const api = {
 		});
 		return response.json();
 	},
+
 	reportArrival: async (ambulanceId, accidentId) => {
 		const response = await fetch(`${API_BASE}/arrival`, {
 			method: 'POST',

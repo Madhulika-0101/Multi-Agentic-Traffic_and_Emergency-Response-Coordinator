@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState, useMemo } from 'react';
 
 const GRID_SIZE = 10;
 const NODE_SPACING = 100;
-const AMBULANCE_SPEED = 4; // Pixels per frame
+const AMBULANCE_SPEED = 1.5; // Pixels per frame
 
 export default function MapView({ ambulances = [], accidents = [], onMapClick, onArrival }) {
 	const canvasRef = useRef(null);
