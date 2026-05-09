@@ -211,3 +211,4 @@ node_modules/
 runs/
 yolo26n.pt
 rtdetr-l.pt
+backend/static/
