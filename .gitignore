@@ -213,3 +213,4 @@ yolo26n.pt
 rtdetr-l.pt
 package-lock.json
 backend/static/
+*.pt
