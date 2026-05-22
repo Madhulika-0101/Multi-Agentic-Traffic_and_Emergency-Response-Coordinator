@@ -22,4 +22,8 @@ dependencies = [
     "roboflow",
     "python-multipart>=0.0.26",
     "onnxscript>=0.7.0",
+    "graphviz>=0.21",
 ]
+
+[tool.pyright]
+extraPaths = ["."]

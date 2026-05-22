@@ -23,7 +23,6 @@ class CoordinatorAgent:
         amb.current_path = []
         amb.assigned_accident_id = None
 
-        # Remove the accident from backend memory
         if accident_id in self.accidents:
             del self.accidents[accident_id]
 

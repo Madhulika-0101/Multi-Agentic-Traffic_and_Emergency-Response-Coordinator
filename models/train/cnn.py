@@ -1,9 +1,9 @@
 """
-Custom CNN — Accident Detection from Scratch  (v4 — RTX 4070 Optimized)
-=====================================================================
+Custom CNN — Accident Detection from Scratch  (v4.1 — Balanced & RTX 4070 Optimized)
+==================================================================================
 Hardware: NVIDIA RTX 4070 Laptop (8GB VRAM) | 24GB System RAM
-Added: Native ONNX export, robust P/R/F1 logging during epochs, and
-advanced automated plotting.
+Updates: Removed weighted sampler to prevent artificial imbalance on 50/50 datasets.
+         Native ONNX export, robust P/R/F1 logging, and automated plot overwriting.
 """
 
 import csv
@@ -16,7 +16,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
+from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 import numpy as np
 from PIL import Image
@@ -59,9 +59,6 @@ MIXUP_ALPHA = 0.15
 CUTMIX_ALPHA = 1.0
 ERASING_PROB = 0.3
 
-SAMPLER_ACCIDENT_WEIGHT = 2.0
-SAMPLER_NO_ACCIDENT_WEIGHT = 1.0
-
 
 # ─── Data Helpers ─────────────────────────────────────────────────────────────
 def load_data_yaml(yaml_path: str) -> dict:
@@ -97,15 +94,6 @@ class AccidentDataset(Dataset):
 
     def get_labels(self):
         return [l for _, l in self.samples]
-
-
-def make_soft_sampler(dataset: AccidentDataset):
-    labels = dataset.get_labels()
-    weights = [
-        SAMPLER_ACCIDENT_WEIGHT if l == 1 else SAMPLER_NO_ACCIDENT_WEIGHT
-        for l in labels
-    ]
-    return WeightedRandomSampler(weights, num_samples=len(weights), replacement=True)
 
 
 def get_phase1_transforms():
@@ -461,10 +449,12 @@ def train_phase1(model, data):
 
     train_ds = AccidentDataset(data["train"], transform=get_phase1_transforms())
     val_ds = AccidentDataset(data["val"], transform=get_val_transforms())
+
+    # Updated: standard shuffling instead of WeightedRandomSampler
     train_loader = DataLoader(
         train_ds,
         batch_size=PHASE1_BATCH,
-        sampler=make_soft_sampler(train_ds),
+        shuffle=True,
         num_workers=4,
         pin_memory=True,
     )
@@ -506,6 +496,8 @@ def train_phase1(model, data):
             "loss_gap": val_loss - train_loss,
         }
         history.append(row)
+
+        # 'w' mode ensures the CSV is overwritten properly on re-runs
         with open(csv_path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=row.keys())
             w.writeheader()
@@ -530,10 +522,12 @@ def train_phase2(phase1_best, data):
 
     train_ds = AccidentDataset(data["train"], transform=get_phase2_transforms())
     val_ds = AccidentDataset(data["val"], transform=get_val_transforms())
+
+    # Updated: standard shuffling instead of WeightedRandomSampler
     train_loader = DataLoader(
         train_ds,
         batch_size=PHASE2_BATCH,
-        sampler=make_soft_sampler(train_ds),
+        shuffle=True,
         num_workers=4,
         pin_memory=True,
     )
@@ -613,6 +607,8 @@ def train_phase2(phase1_best, data):
             "loss_gap": val_loss - train_loss,
         }
         history.append(row)
+
+        # 'w' mode ensures the CSV is overwritten properly on re-runs
         with open(csv_path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=row.keys())
             w.writeheader()
@@ -639,7 +635,7 @@ def train_phase2(phase1_best, data):
         dummy_input,
         str(onnx_path),
         export_params=True,
-        opset_version=11,
+        opset_version=14,
         do_constant_folding=True,
         input_names=["input"],
         output_names=["output"],
